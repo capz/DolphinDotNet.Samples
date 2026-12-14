@@ -12,7 +12,8 @@ internal sealed class CachedFooterText : IDisposable
     private readonly float[] layout=new float[Slots*5];
     private readonly Material material=new Material{Blend=BlendMode.Alpha,Cull=CullMode.None,DepthTest=false,DepthWrite=false};
     private readonly Transform transform=new Transform();
-    private readonly Texture2D atlas;
+    private readonly Font font;
+    private Texture2D atlas=>font.Texture;
     private Mesh? mesh;
     private int used,count;
     private bool dirty;
@@ -20,8 +21,8 @@ internal sealed class CachedFooterText : IDisposable
     private float scale;
     internal bool Recording {get;private set;}
     internal bool Ready {get;private set;}
-    internal CachedFooterText(VertexPositionColorTexture[] staging,Texture2D atlas)
-    {this.staging=staging;this.atlas=atlas;material.Texture=atlas;}
+    internal CachedFooterText(VertexPositionColorTexture[] staging,Font font)
+    {this.staging=staging;this.font=font;material.Texture=atlas;}
     internal void Reset()=>Ready=false;
     internal void Begin(){Recording=true;Ready=false;used=0;dirty=mesh==null;}
     internal void End()
@@ -41,12 +42,13 @@ internal sealed class CachedFooterText : IDisposable
                     if(n+4>624)throw new InvalidOperationException("Footer text exceeds shared staging capacity.");
                     float left=x+advance*co,top=y+advance*si,width=32*factor*stretch,height=40*factor;
                     float right=left+width*qco,ry=top+width*qsi,bx=left-height*qsi,by=top+height*qco,ex=right-height*qsi,ey=ry+height*qco;
-                    float u=ch%16*32f/atlas.Width,v=ch/16*40f/atlas.Height;
+                    var glyph=font.GetGlyph(text[i]);
+                    float u=glyph.Source.X/atlas.Width,v=glyph.Source.Y/atlas.Height;
                     staging[n++]=new VertexPositionColorTexture(new Vector3(left-320,240-top,0),color,new Vector2(u,v));
                     staging[n++]=new VertexPositionColorTexture(new Vector3(right-320,240-ry,0),color,new Vector2(u+du,v));
                     staging[n++]=new VertexPositionColorTexture(new Vector3(ex-320,240-ey,0),color,new Vector2(u+du,v+dv));
                     staging[n++]=new VertexPositionColorTexture(new Vector3(bx-320,240-by,0),color,new Vector2(u,v+dv));
-                    advance+=IplFontData.Widths[ch]*factor*stretch;
+                    advance+=glyph.Advance*factor*stretch;
                 }
             }
             for(int i=n;i<staging.Length;i++)staging[i]=new VertexPositionColorTexture(default,color,default);

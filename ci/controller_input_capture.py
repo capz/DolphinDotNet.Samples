@@ -453,7 +453,7 @@ def main(args):
     source=Path(__file__).resolve().parents[1]
     report=dict(scope='initial neutral visual review' if args.initial_only else 'controller runtime acceptance',
                 success=False,dol_sha256=digest(dol),elf_sha256=digest(elf),
-                sdk_version='0.1.0-preview.361.1',sdk_tools_commit=SDK_TOOLS_COMMIT,sdk_tool_hashes=helper_hashes,
+                sdk_version='0.1.0-preview.416.1',sdk_tools_commit=SDK_TOOLS_COMMIT,sdk_tool_hashes=helper_hashes,
                 source_override=False,emulator=version,original_hardware_measured=False,
                 capture_script_sha256=digest(Path(__file__)),hotplug_script_sha256=digest(Path(__file__).with_name('controller_hotplug.py')),
                 source_provenance=source_provenance(source),events=[])

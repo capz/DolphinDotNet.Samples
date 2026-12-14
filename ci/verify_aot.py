@@ -14,7 +14,7 @@ def check(name: str, configuration: str, generated_c: Path) -> None:
     if name == "IplResources":
         for api in ("SystemFirmware_ReadConsole", "SystemResources_CreateMenuSound",
                     "SystemResources_CreateStartupSound", "SystemResources_CreateStartupVariantSound", "FirmwareCatalog_TryGetStartupSoundInfo", "SystemResources_CreateTexture",
-                    "SystemFont_Load", "SystemMenuSoundInfo_get_SourceWaveCount",
+                    "Font_FromSystem", "Font_FromAlpha", "SystemMenuSoundInfo_get_SourceWaveCount",
                     "SystemMenuSoundInfo_GetSourceWaveId", "SystemResources_CreateAudioSampleAsync",
                     "SystemAudioSample_Play", "FirmwareCatalog_GetAudioSamples",
                     "FirmwareAudioSampleInfo_get_HasLoop", "SystemResources_CreateAudioSession",
@@ -26,6 +26,10 @@ def check(name: str, configuration: str, generated_c: Path) -> None:
                     "SystemAudioCueInfo_get_RepeatsUntilStopped", "SystemAudioPlayback_Dispose"):
             if api not in c:
                 raise RuntimeError(f"IplResources: published firmware API is not reachable: {api}")
+    if name in ("VideoMode", "ControllerInput"):
+        for api in ("Font_FromAtlas", "Texture2D_FromPngAlpha"):
+            if api not in c:
+                raise RuntimeError(f"{name}: missing shared font path {api}")
     if name == "VideoMode":
         # Audio-disabled measurement builds deliberately omit this backend.
         if "IplUiAudio" in c:
