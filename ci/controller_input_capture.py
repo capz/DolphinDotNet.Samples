@@ -29,7 +29,7 @@ from decode_native_xfb import decode
 from controller_hotplug import DolphinHotplug
 
 
-SDK_TOOLS_COMMIT = '0d378dba1cbe88392ab74d4031ac179ec05c6022'
+SDK_TOOLS_COMMIT = '49e3375aa527ff326239d75b0a6c46512b57e413'
 SDK_TOOL_FILES = ('dolphin_gdb_probe.py', 'dolphin_smoke.py', 'dolphin_controller_test.py')
 SDK_TOOL_HASHES = {
     'dolphin_gdb_probe.py': '3c0cec51fe61b68a0d4224c10f25d4c09ae2df79614ec30e4f966c645308ac52',
@@ -77,7 +77,7 @@ def sdk_tools(args, output):
             raise ValueError('--sdk must contain the three SDK capture test helpers')
     else:
         # Test tooling only: the DOL remains built from the published NuGet SDK.
-        # Pin every helper URL to the published 361.1 repository revision.
+        # Pin every helper URL to the published 416.1 repository revision.
         root = output/'sdk-test-tools'
         (root/'scripts').mkdir(parents=True)
         for name in SDK_TOOL_FILES:
@@ -184,21 +184,27 @@ class LiveMemory:
     def session(self):
         heap=self.word(self.points['dnd_value_heap'])
         start,capacity,used,block,_,_=struct.unpack('>6I',self.read_bytes(heap,24))
-        seen=set();matches=[]
-        while block:
-            if block in seen or not start<=block<start+used:raise ValueError('Invalid managed block chain')
-            seen.add(block);raw=self.read_bytes(block,16)
-            size=int.from_bytes(raw[:4],'big');next_block=int.from_bytes(raw[8:12],'big')
-            if not raw[5] and size>=76 and self.word(block+16)==self.points['dnd_type_ControllerSession']:
+        if block!=start or not 0<used<=capacity<=16*1024*1024:
+            raise ValueError('Invalid managed heap extent')
+        # Follow managed_runtime.c next_block(). The pointer at +8 is for
+        # the free list and GC worklist, not the physical order of objects.
+        end=start+used;matches=[]
+        while block<end:
+            if end-block<16:raise ValueError('Truncated managed block header')
+            raw=self.read_bytes(block,16)
+            size=int.from_bytes(raw[:4],'big')
+            if not size or size%8 or block+16+size>end:
+                raise ValueError('Invalid managed block size')
+            if not raw[5] and size>=80 and self.word(block+16)==self.points['dnd_type_ControllerSession']:
                 matches.append(block+16)
-            block=next_block
+            block+=16+size
         if len(matches)!=1:raise ValueError(f'Expected one retained ControllerSession, found {len(matches)}')
         obj=matches[0]
         def text(offset):
             pointer=self.word(obj+offset);length=self.word(pointer+8)
             if length>1024:raise ValueError('Invalid retained session string')
             return self.read_bytes(pointer+12,length*2).decode('utf-16-be')
-        # Verified against this sample's generated public-361.1 getters. These
+        # Verified against this sample's generated public-416.1 getters. These
         # are diagnostics, not SDK ABI or writes to the retained session.
         return dict(selected_port=struct.unpack('>i',self.read_bytes(obj+44,4))[0],
                     status=text(48),buttons=text(56),last_event=text(64),
@@ -453,7 +459,7 @@ def main(args):
     source=Path(__file__).resolve().parents[1]
     report=dict(scope='initial neutral visual review' if args.initial_only else 'controller runtime acceptance',
                 success=False,dol_sha256=digest(dol),elf_sha256=digest(elf),
-                sdk_version='0.1.0-preview.361.1',sdk_tools_commit=SDK_TOOLS_COMMIT,sdk_tool_hashes=helper_hashes,
+                sdk_version='0.1.0-preview.416.1',sdk_tools_commit=SDK_TOOLS_COMMIT,sdk_tool_hashes=helper_hashes,
                 source_override=False,emulator=version,original_hardware_measured=False,
                 capture_script_sha256=digest(Path(__file__)),hotplug_script_sha256=digest(Path(__file__).with_name('controller_hotplug.py')),
                 source_provenance=source_provenance(source),events=[])

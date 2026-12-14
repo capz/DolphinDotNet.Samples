@@ -1,7 +1,12 @@
 # DolphinDotNet Samples
 
-Run commands from the repository root. These are independent NuGet consumers of [`DolphinDotNet.Sdk`](https://www.nuget.org/packages/DolphinDotNet.Sdk/) and [`DolphinDotNet.GameCube`](https://www.nuget.org/packages/DolphinDotNet.GameCube/). Both are pinned to preview `0.1.0-preview.361.1` in `global.json` and `Directory.Build.props`; the `DolphinDotNet.Core` dependency is resolved transitively. No checkout of the compiler/runtime repository is required. All examples target .NET 8 for compilation;
+Run commands from the repository root. These are independent NuGet consumers of [`DolphinDotNet.Sdk`](https://www.nuget.org/packages/DolphinDotNet.Sdk/) and [`DolphinDotNet.GameCube`](https://www.nuget.org/packages/DolphinDotNet.GameCube/). Both are pinned to preview `0.1.0-preview.416.1` in `global.json` and `Directory.Build.props`; the `DolphinDotNet.Core` dependency is resolved transitively. No checkout of the compiler/runtime repository is required. All examples target .NET 8 for compilation;
 the GameCube runs generated native code, using only the supported AOT API subset.
+
+The shared sample font uses a 64×36 IA4 mask (2.25 KiB). The IPL explorer
+uses `Font.FromSystem()` and builds this fallback only if the firmware font
+is unavailable. VideoMode and ControllerInput reuse the same Nunito glyph
+mapping with a 128 KiB IA4 mask per application.
 
 | Sample | Demonstrates | Setup / result |
 | --- | --- | --- |

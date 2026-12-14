@@ -13,7 +13,7 @@
     <DefineConstants Condition="'$(IplCachedGrid)' == 'true'">$(DefineConstants);IPL_CACHED_GRID</DefineConstants>
     <DefineConstants Condition="'$(IplCachedFooterText)' == 'true'">$(DefineConstants);IPL_CACHED_FOOTER_TEXT</DefineConstants>
     <DefineConstants Condition="'$(IplCachedNumbers)' == 'true'">$(DefineConstants);IPL_CACHED_NUMBERS</DefineConstants>
-    <IplBatchedText Condition="'$(IplBatchedText)' == ''">false</IplBatchedText>
+    <IplBatchedText Condition="'$(IplBatchedText)' == ''">true</IplBatchedText>
     <DefineConstants Condition="'$(IplBatchedText)' == 'true'">$(DefineConstants);IPL_BATCHED_TEXT</DefineConstants>
     <DefineConstants Condition="'$(IplRetainedTint)' == 'true'">$(DefineConstants);IPL_RETAINED_TINT</DefineConstants>
     <IplCachedIcons Condition="'$(IplCachedIcons)' == ''">true</IplCachedIcons>
@@ -76,7 +76,7 @@
     <Error Condition="'$(IplMockupReview)' == 'true' and ('$(IplVisualReview)' == 'true' or '$(IplPerformanceReview)' == 'true' or '$(IplVideoModeReview)' == 'true' or '$(IplHardwareRunner)' == 'true' or '$(IplStorageReview)' == 'true' or '$(IplBrowserReview)' == 'true')"
            Text="IplMockupReview requires an independent Options review build; disable the other review modes." />
     <Error Condition="'$(IplHistoricalRenderer)' == 'true' and '$(IplHardwareRunner)' != 'true'" Text="Historical renderer compatibility is only supported for hardware instrumentation builds." />
-    <Error Condition="('$(IplSharedGlass)' == 'true' or '$(IplBatchedBlur)' == 'true' or '$(IplRetainedTint)' == 'true' or '$(IplBatchedText)' == 'true') and '$(IplNextSdk)' != 'true'" Text="Shared glass, retained tint, packed text and batched blur require the explicit source-SDK integration build." />
+    <Error Condition="('$(IplSharedGlass)' == 'true' or '$(IplBatchedBlur)' == 'true' or '$(IplRetainedTint)' == 'true') and '$(IplNextSdk)' != 'true'" Text="Shared glass, retained tint and batched blur require the explicit source-SDK integration build." />
     <Error Condition="'$(IplPerformanceReviewOverlay)' != 'Off' and ('$(IplPerformanceReview)' != 'true' or ('$(IplPerformanceReviewOverlay)' != 'Timers' and '$(IplPerformanceReviewOverlay)' != 'Full'))"
            Text="IplPerformanceReviewOverlay must be Off, or Timers/Full with IplPerformanceReview=true." />
     <Error Condition="'$(IplHardwareRunner)' == 'true' and ('$(Configuration)' != 'Release' or '$(DndDebugSymbols)' == 'true' or ('$(DndGdbTransport)' != '' and '$(DndGdbTransport)' != 'Off'))"

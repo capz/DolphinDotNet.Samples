@@ -1,6 +1,6 @@
 # IPL resource explorer
 
-Build B05 consumes the published SDK/runtime `0.1.0-preview.361.1`. It explores
+Build B05 consumes the published SDK/runtime `0.1.0-preview.416.1`. It explores
 the console's original font, six textures, all three startup score paths,
 twelve menu/error cues, seven card cues, continuous ambience and twelve source
 samples. No SDK source checkout or private package feed is required.
@@ -62,7 +62,7 @@ original-score fidelity and sustained-playback qualification is recorded in its
 New session playback on physical hardware remains to be confirmed.
 
 The `ipl-resources-dol` CI artifact contains `IplResources.dol`. Confirm
-`IPL RESOURCES B05` and SDK `0.1.0-preview.361.1` on screen.
+`IPL RESOURCES B05` and SDK `0.1.0-preview.416.1` on screen.
 
 ```sh
 dotnet build IplResources/IplResources.sln -c Release

@@ -10,7 +10,7 @@ internal sealed class ControllerHud : IDisposable
     private static readonly string[] PortDigits={"1","2","3","4"};
     private static readonly Color32 White=new Color32(238,235,247),Dim=new Color32(151,143,176),
         Mint=new Color32(103,227,166),Line=new Color32(104,94,136),Purple=new Color32(139,108,242);
-    private readonly Texture2D atlas=Texture2D.FromPng(IplFontData.Png,true);
+    private readonly Font font=Nunito.Load();
     private readonly Material glyphMaterial,shapeMaterial=new Material{Blend=BlendMode.Alpha,Cull=CullMode.None,DepthTest=false,DepthWrite=false};
     private readonly Transform identity=new Transform();
     private readonly Mesh text,chrome;
@@ -22,10 +22,10 @@ internal sealed class ControllerHud : IDisposable
     private string oldButtons="",oldEvent="",oldStatus="";
     internal ControllerHud()
     {
-        glyphMaterial=new Material{Texture=atlas,Blend=BlendMode.Alpha,Cull=CullMode.None,DepthTest=false,DepthWrite=false};
+        glyphMaterial=new Material{Texture=font.Texture,Blend=BlendMode.Alpha,Cull=CullMode.None,DepthTest=false,DepthWrite=false};
         // The approved plate owns the title, labels, panel, grid and shell.
         // Only live values and port state are drawn over its cleared fields.
-        var labels=new TextBuilder();
+        var labels=new TextBuilder(font,glyphs);
         labels.Text("Hold START + Z (2s): exit",470,459,7,Dim);
         text=labels.Build();
         var border=new ShapeBuilder();
@@ -97,14 +97,11 @@ internal sealed class ControllerHud : IDisposable
     {
         int ch=value-32;if(ch<0||ch>=96)return;
         if(glyphCount+4>glyphs.Length)throw new InvalidOperationException("Controller HUD glyph capacity");
-        float s=size/28,u=ch%16/16f,v=ch/16*40f/256;
-        glyphs[glyphCount++]=TextVertex(x,y,u,v,color);glyphs[glyphCount++]=TextVertex(x+32*s,y,u+32f/512,v,color);
-        glyphs[glyphCount++]=TextVertex(x+32*s,y+40*s,u+32f/512,v+40f/256,color);glyphs[glyphCount++]=TextVertex(x,y+40*s,u,v+40f/256,color);
-        x+=IplFontData.Widths[ch]*s;
+        x+=Nunito.WriteGlyph(font,value,glyphs,glyphCount,x,y,size/28,color);
+        glyphCount+=4;
     }
-    private static float Advance(char value,float size)=>value>=32&&value<128?IplFontData.Widths[value-32]*size/28:0;
-    private static float Measure(string text,float size){float width=0;for(int i=0;i<text.Length;i++)width+=Advance(text[i],size);return width;}
-    private static VertexPositionColorTexture TextVertex(float x,float y,float u,float v,Color32 color)=>new VertexPositionColorTexture(new Vector3(x-320,240-y,0),color,new Vector2(u,v));
+    private float Advance(char value,float size)=>value>=32&&value<128?font.GetGlyph(value).Advance*size/28:0;
+    private float Measure(string text,float size)=>font.MeasureText(text,size/28).X;
     private static ushort[] QuadIndices(int vertices){var result=new ushort[vertices/4*6];for(int i=0;i<vertices/4;i++){int at=i*6;ushort v=(ushort)(i*4);result[at]=v;result[at+1]=(ushort)(v+1);result[at+2]=(ushort)(v+2);result[at+3]=v;result[at+4]=(ushort)(v+2);result[at+5]=(ushort)(v+3);}return result;}
     private void Rect(float x,float y,float w,float h,Color32 color){Triangle(x,y,x+w,y,x+w,y+h,color);Triangle(x,y,x+w,y+h,x,y+h,color);}
     private void Triangle(float ax,float ay,float bx,float by,float cx,float cy,Color32 color)
@@ -119,12 +116,22 @@ internal sealed class ControllerHud : IDisposable
             for(int i=0;i<4;i++){float a=(corner*90+180+i*22.5f)*.01745329252f,b=a+22.5f*.01745329252f;Triangle(ox,oy,ox+(float)Math.Cos(a)*radius,oy+(float)Math.Sin(a)*radius,ox+(float)Math.Cos(b)*radius,oy+(float)Math.Sin(b)*radius,color);}}
     }
     private static VertexPositionColor Vertex(float x,float y,Color32 color)=>new VertexPositionColor(new Vector3(x-320,240-y,0),color);
-    public void Dispose(){dynamicShapes.Dispose();dynamicText.Dispose();chrome.Dispose();text.Dispose();atlas.Dispose();}
+    public void Dispose(){dynamicShapes.Dispose();dynamicText.Dispose();chrome.Dispose();text.Dispose();Nunito.Release(font);}
     private sealed class TextBuilder
     {
         private readonly List<VertexPositionColorTexture> vertices=new List<VertexPositionColorTexture>();
-        internal void Center(string value,float x,float y,float size,Color32 color)=>Text(value,x-Measure(value,size)/2,y,size,color);
-        internal void Text(string value,float x,float y,float size,Color32 color){for(int i=0;i<value.Length;i++){int ch=value[i]-32;if(ch<0||ch>=96)continue;float s=size/28,u=ch%16/16f,v=ch/16*40f/256;vertices.Add(TextVertex(x,y,u,v,color));vertices.Add(TextVertex(x+32*s,y,u+32f/512,v,color));vertices.Add(TextVertex(x+32*s,y+40*s,u+32f/512,v+40f/256,color));vertices.Add(TextVertex(x,y+40*s,u,v+40f/256,color));x+=IplFontData.Widths[ch]*s;}}
+        private readonly Font font;
+        private readonly VertexPositionColorTexture[] scratch;
+        internal TextBuilder(Font font,VertexPositionColorTexture[] scratch){this.font=font;this.scratch=scratch;}
+        internal void Center(string value,float x,float y,float size,Color32 color)
+            =>Text(value,x-font.MeasureText(value,size/28).X/2,y,size,color);
+        internal void Text(string value,float x,float y,float size,Color32 color)
+        {
+            for(int i=0;i<value.Length;i++){
+                x+=Nunito.WriteGlyph(font,value[i],scratch,0,x,y,size/28,color);
+                for(int v=0;v<4;v++)vertices.Add(scratch[v]);
+            }
+        }
         internal Mesh Build(){var array=vertices.ToArray();return Mesh.Create(array,QuadIndices(array.Length));}
     }
     private sealed class ShapeBuilder
