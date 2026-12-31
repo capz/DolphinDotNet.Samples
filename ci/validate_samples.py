@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VERSION = "0.1.0-preview.441.1"
+VERSION = "0.3.0"
 sdk = json.loads((ROOT / "global.json").read_text())["msbuild-sdks"]["DolphinDotNet.Sdk"]
 props = ET.parse(ROOT / "Directory.Build.props").getroot()
 version = props.find(".//DndPackageVersion").text
@@ -65,4 +65,4 @@ assert native_samples == Counter(path.stem for path in projects), \
 for condition in ("DND_AOT_COMPILER", " --aot ", "DndBuildNative=true",
                   "DndBuildBackend=Docker", "verify_aot.py"):
     assert condition in workflow, condition
-print(f"All {len(projects)} sample projects use NuGet preview {VERSION} and require native AOT CI.")
+print(f"All {len(projects)} sample projects use NuGet {VERSION} and require native AOT CI.")

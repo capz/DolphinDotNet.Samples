@@ -4,8 +4,7 @@ using Dolphin.Graphics;
 // One generated fixed-cell atlas per UI owner; no file or font tool required.
 internal sealed class SampleText : IDisposable
 {
-    private readonly Texture2D texture;
-    private readonly BitmapFont font;
+    private readonly Font font;
     private readonly string[] numbers=new string[32],formats=new string[32];
     private readonly int[] values=new int[32],digitsCache=new int[32];
     private readonly float[] xs=new float[32],ys=new float[32];
@@ -23,15 +22,14 @@ internal sealed class SampleText : IDisposable
     }
     internal SampleText()
     {
-        var pixels=new byte[64*36*4];
+        var pixels=new byte[64*36];
         for(int c=32;c<128;c++)
         {
             int bits=Glyph(c),ox=(c-32)%16*4,oy=(c-32)/16*6;
             for(int y=0;y<5;y++)for(int x=0;x<3;x++)if((bits&(1<<(14-y*3-x)))!=0)
-            {int at=((oy+y)*64+ox+x)*4;pixels[at]=pixels[at+1]=pixels[at+2]=pixels[at+3]=255;}
+                pixels[(oy+y)*64+ox+x]=255;
         }
-        texture=Texture2D.Create(64,36,pixels);
-        try{font=new BitmapFont(texture,4,6);}catch{texture.Dispose();throw;}
+        font=Font.FromAlpha(pixels,64,36,4,6);
     }
     internal void Draw(Draw2D draw,string text,float x,float y,float size,Color32 color)
         =>draw.DrawText(font,text,new Vector2(x,y),color,size);
@@ -48,5 +46,5 @@ internal sealed class SampleText : IDisposable
         if(values[slot]!=value){values[slot]=value;numbers[slot]=value.ToString(formats[slot]);}
         Draw(draw,numbers[slot],x,y,size,color);
     }
-    public void Dispose(){font.Dispose();texture.Dispose();}
+    public void Dispose(){font.Dispose();}
 }

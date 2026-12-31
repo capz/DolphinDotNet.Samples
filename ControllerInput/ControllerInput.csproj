@@ -12,6 +12,7 @@
   <ItemGroup>
     <PackageReference Include="DolphinDotNet.GameCube" Version="$(DndPackageVersion)" />
     <Compile Include="../VideoMode/Assets/IplFontData.g.cs" Link="Assets/IplFontData.g.cs" />
+    <Compile Include="../VideoMode/Assets/Nunito.cs" Link="Assets/Nunito.cs" />
     <None Include="../VideoMode/Assets/OFL-Nunito.txt" Link="Assets/OFL-Nunito.txt" />
   </ItemGroup>
 </Project>

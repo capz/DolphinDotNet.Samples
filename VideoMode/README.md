@@ -200,13 +200,14 @@ polish. Its native frontal/angled screenshots and updated timings supersede the
 earlier full-wall appearance.
 [Cross-layer submission investigation](Design/submission-followup-review.md)
 records the cached footer, separate SDK/Hypercube PRs, controlled indexed-color
-prototype timings and the remaining CPU hotspots. The stock package pin remains
-unchanged; the combined prototype is an explicit integration control.
+prototype timings and the remaining CPU hotspots. The combined prototype remains an explicit integration control.
 
 [Further submission savings](Design/submission-round-3/README.md) cover ordered glyph
-batches and reusing the blur mesh for row tint. The source-SDK build helper accepts
-`--glyphs --tints` alongside `--icons --glass --blur`; these API-dependent paths
-stay opt-in with the older published package pin. VSync remains enabled.
+batches and reusing the blur mesh for row tint. The menu and controller HUD now share the Nunito
+atlas loader. Its white IA4 mask uses 128 KiB. Live labels use SDK text
+drawing with a 16-sprite buffer. Set `IplBatchedText=false` to compare
+single-glyph submission. The source-SDK build helper still accepts
+`--glyphs`, `--tints`, `--icons`, `--glass` and `--blur`.
 
 [Text and editor caching](Design/submission-round-4/README.md) retains unchanged
 overlay values, combined footer glyphs and the static editor grid. These caches
