@@ -2,6 +2,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
+    <!-- build.py injects ipl_probe.c after the SDK scans managed calls. -->
+    <DndNativeFeatures>firmware</DndNativeFeatures>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="DolphinDotNet.GameCube" Version="$(DndPackageVersion)" />

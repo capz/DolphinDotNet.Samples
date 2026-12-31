@@ -12,8 +12,10 @@ The small top row draws one original imported model three times: default,
 toon override, default. It has a textured alpha-cutout material and an untextured
 material. The first three frames also exercise default/effect/default over time;
 then the middle panel stays toon shaded. `Renderer.DrawModel` borrows the effect
-per draw without changing the shared model. Regenerate the embedded fixture with
-`python3 scripts/generate_model_effect_fixture.py` (the existing glTF converter).
+per draw without changing the shared model. To regenerate the embedded DNDM v3
+fixture, place the DolphinDotNet and DolphinDotNet.Samples checkouts side by
+side and run `python3 scripts/generate_model_effect_fixture.py` from DolphinDotNet.
+Use `--check` to verify the embedded package without rewriting it.
 
 The CPU submits geometry and changes a few registers. TEV computes the ramp and
 comparisons per fragment. This illustrates shading, not physical sphere lighting.

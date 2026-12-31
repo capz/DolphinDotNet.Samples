@@ -1,7 +1,8 @@
 # DolphinDotNet Samples
 
-Run commands from the repository root. These are independent NuGet consumers of [`DolphinDotNet.Sdk`](https://www.nuget.org/packages/DolphinDotNet.Sdk/) and [`DolphinDotNet.GameCube`](https://www.nuget.org/packages/DolphinDotNet.GameCube/). Both are pinned to preview `0.1.0-preview.416.1` in `global.json` and `Directory.Build.props`; the `DolphinDotNet.Core` dependency is resolved transitively. No checkout of the compiler/runtime repository is required. All examples target .NET 8 for compilation;
-the GameCube runs generated native code, using only the supported AOT API subset.
+Run commands from the repository root. These are independent NuGet consumers of [`DolphinDotNet.Sdk`](https://www.nuget.org/packages/DolphinDotNet.Sdk/) and [`DolphinDotNet.GameCube`](https://www.nuget.org/packages/DolphinDotNet.GameCube/). Both are pinned to `0.3.0` in `global.json` and `Directory.Build.props`. The `DolphinDotNet.Core` dependency is resolved transitively. No checkout of the compiler/runtime repository is required. All examples target .NET 8 for compilation. The GameCube runs generated native code, using only the supported AOT API subset.
+
+Fox and ShaderDemo embed DNDM v3 packages and load them through the published SDK. Their READMEs describe how to regenerate and check those models.
 
 The shared sample font uses a 64×36 IA4 mask (2.25 KiB). The IPL explorer
 uses `Font.FromSystem()` and builds this fallback only if the firmware font
@@ -158,7 +159,7 @@ A source checkout of the framework compiler is neither referenced nor used. For 
 dotnet build Pong/Pong.csproj -c Release -p:DndBuildBackend=Docker
 ```
 
-For a fast **managed-only** edit/build, explicitly pass `-p:DndBuildNative=false`; that alone does **not** prove GameCube AOT compatibility. SDK/API preview versions are pinned in `global.json` and `Directory.Build.props`. Running in Dolphin or on hardware is a separate verification step.
+For a fast **managed-only** edit/build, explicitly pass `-p:DndBuildNative=false`; that alone does **not** prove GameCube AOT compatibility. SDK and API versions are pinned in `global.json` and `Directory.Build.props`. Running in Dolphin or on hardware is a separate verification step.
 
 ## Package-based builds
 
@@ -172,7 +173,7 @@ dotnet build Fox/Fox.sln -c Debug
 
 The first build restores the SDK/runtime packages, runs the managed C# compiler and builds the GameCube `.dol` with Docker or devkitPPC. CI compiles each sample using the compiler bundled in the published NuGet SDK and builds complete GameCube DOL/ELF binaries with the Docker-backed toolchain.
 
-To inspect the generated application without building a DOL, use `dotnet build Pong/Pong.sln -p:DndBuildNative=false`. To use a newer preview, update **both** `global.json` and the `DndPackageVersion` in `Directory.Build.props`.
+To inspect the generated application without building a DOL, use `dotnet build Pong/Pong.sln -p:DndBuildNative=false`. When upgrading, update `global.json`, `DndPackageVersion` in both `Directory.Build.props` files and the version check in `ci/validate_samples.py`.
 
 For SDK and native toolchain documentation, see [NuGet SDK](https://github.com/capz/DolphinDotNet/blob/main/docs/nuget-sdk.md) and [standalone builds](https://github.com/capz/DolphinDotNet/blob/main/docs/standalone-native-builds.md).
 
@@ -218,7 +219,7 @@ They cover gameplay and generated audio for Pong, Snake (including saves and car
 GreenMen and Kart; Kart input/items/networking; DiscBrowser navigation; and shared
 network-download and memory-card-record helpers. The tests compile the corresponding
 sample source files directly and, where necessary, resolve `DolphinDotNet.Core`
-or `DolphinDotNet.GameCube` from the same pinned preview NuGet release.
+or `DolphinDotNet.GameCube` from the same pinned NuGet release.
 
 Run all sample behavior tests without the GameCube toolchain:
 
@@ -229,7 +230,7 @@ for project in tests/*/*.csproj; do dotnet run --project "$project" -c Release |
 
 CI executes the CLR-compatible host suites, including ControllerInput's production
 port-selection and exit-gesture logic, and verifies that the two AOT-native
-Kart input/networking harnesses compile against the preview package. The full Kart
+Kart input/networking harnesses compile against the published package. The full Kart
 native-input and UDP fixtures must be run through the DolphinDotNet toolchain's
 emulator/host harness, since the published GameCube package rejects native
 intrinsics when executed under the desktop CLR.
