@@ -1,6 +1,6 @@
 # IPL resource explorer
 
-Build B05 consumes the published SDK/runtime `0.1.0-preview.361.1`. It explores
+This sample uses the published SDK/runtime `0.1.0-preview.441.1`. It explores
 the console's original font, six textures, all three startup score paths,
 twelve menu/error cues, seven card cues, continuous ambience and twelve source
 samples. No SDK source checkout or private package feed is required.

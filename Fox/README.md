@@ -60,8 +60,10 @@ inputs. GDB observes state without patching guest input or game data.
 
 The player uses an original embedded glTF-derived model and looping Hover
 animation through `ModelInstance.Animator`. Procedural geometry remains a fallback
-and is retained for tinted enemy variants. Regenerate with
-`python3 scripts/generate_sample_model.py`; CI checks the generated source.
+and is retained for tinted enemy variants. To regenerate the embedded DNDM v3
+package, place the DolphinDotNet and DolphinDotNet.Samples checkouts side by
+side and run `python3 scripts/generate_sample_model.py` from DolphinDotNet.
+Use `--check` to verify the generated files without rewriting them.
 
 On the title screen hold Start and press Y to capture a new fire binding (A, X or
 Y; B cancels). Release the opening buttons before choosing. Context changes suppress

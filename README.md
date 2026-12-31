@@ -1,7 +1,8 @@
 # DolphinDotNet Samples
 
-Run commands from the repository root. These are independent NuGet consumers of [`DolphinDotNet.Sdk`](https://www.nuget.org/packages/DolphinDotNet.Sdk/) and [`DolphinDotNet.GameCube`](https://www.nuget.org/packages/DolphinDotNet.GameCube/). Both are pinned to preview `0.1.0-preview.361.1` in `global.json` and `Directory.Build.props`; the `DolphinDotNet.Core` dependency is resolved transitively. No checkout of the compiler/runtime repository is required. All examples target .NET 8 for compilation;
-the GameCube runs generated native code, using only the supported AOT API subset.
+Run commands from the repository root. These are independent NuGet consumers of [`DolphinDotNet.Sdk`](https://www.nuget.org/packages/DolphinDotNet.Sdk/) and [`DolphinDotNet.GameCube`](https://www.nuget.org/packages/DolphinDotNet.GameCube/). Both are pinned to preview `0.1.0-preview.441.1` in `global.json` and `Directory.Build.props`. The `DolphinDotNet.Core` dependency is resolved transitively. No checkout of the compiler/runtime repository is required. All examples target .NET 8 for compilation. The GameCube runs generated native code, using only the supported AOT API subset.
+
+Fox and ShaderDemo embed DNDM v3 models. Preview 441 predates v3, so native builds of these two projects require Git. `Directory.Build.targets` copies the packaged compiler into each project's `obj` directory and applies `tools/sdk-dndm-v3.patch` there. The shared NuGet cache stays unchanged. Remove the target and patch when updating to an SDK with native v3 support.
 
 | Sample | Demonstrates | Setup / result |
 | --- | --- | --- |

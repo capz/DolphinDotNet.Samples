@@ -11,6 +11,10 @@ def check(name: str, configuration: str, generated_c: Path) -> None:
     c = generated_c.read_text()
     if "dnd_aot_entry" not in c:
         raise RuntimeError(f"{name}: AOT C is missing the managed entry point")
+    if name in ("Fox", "ShaderDemo"):
+        reader = root / name / "obj" / configuration / "net8.0/native/source/model.c"
+        if "dnd_model_u32(package + 4) != 3" not in reader.read_text():
+            raise RuntimeError(f"{name}: native bundle lacks the DNDM v3 reader")
     if name == "IplResources":
         for api in ("SystemFirmware_ReadConsole", "SystemResources_CreateMenuSound",
                     "SystemResources_CreateStartupSound", "SystemResources_CreateStartupVariantSound", "FirmwareCatalog_TryGetStartupSoundInfo", "SystemResources_CreateTexture",
