@@ -1,6 +1,6 @@
 # DolphinDotNet Samples
 
-Run commands from the repository root. These are independent NuGet consumers of [`DolphinDotNet.Sdk`](https://www.nuget.org/packages/DolphinDotNet.Sdk/) and [`DolphinDotNet.GameCube`](https://www.nuget.org/packages/DolphinDotNet.GameCube/). Both are pinned to `0.3.0` in `global.json` and `Directory.Build.props`. The `DolphinDotNet.Core` dependency is resolved transitively. No checkout of the compiler/runtime repository is required. All examples target .NET 8 for compilation. The GameCube runs generated native code, using only the supported AOT API subset.
+Run commands from the repository root. These are independent NuGet consumers of [`DolphinDotNet.Sdk`](https://www.nuget.org/packages/DolphinDotNet.Sdk/) and [`DolphinDotNet.GameCube`](https://www.nuget.org/packages/DolphinDotNet.GameCube/). Both are pinned to `0.4.0` in `global.json` and `Directory.Build.props`. The `DolphinDotNet.Core` dependency is resolved transitively. No checkout of the compiler/runtime repository is required. All examples target .NET 8 for compilation. The GameCube runs generated native code, using only the supported AOT API subset.
 
 Fox and ShaderDemo embed DNDM v3 packages and load them through the published SDK. Their READMEs describe how to regenerate and check those models.
 
